@@ -1,7 +1,4 @@
-# ServeurFTP
-Création d'un serveur FTP et de son client en C.
-
-## Workflow Git
+## Comment nommer ses branches
 
 ### Branches
 - `main` : version stable, uniquement mise à jour depuis `dev` à la fin d'une étape.
