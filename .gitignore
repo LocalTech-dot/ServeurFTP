@@ -1,0 +1,36 @@
+# ===== Fichiers compilés =====
+.o
+.obj
+.a
+.so
+.out
+.exe
+
+# ===== Exécutables du projet (adapter aux noms de vos binaires) =====
+serverserver
+clientclient
+bin
+build
+
+# ===== Débogage et analyse =====
+core
+core.
+vgcore.
+.dSYM
+.log
+callgrind.out.
+
+# ===== Fichiers temporaires d'éditeurs =====
+~
+.swp
+.swo
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# ===== Fichiers de test (transferts FTP) =====
+# Dossiers où vous déposezrécupérez des fichiers pendant les tests
+teststmp
+testsdownloads
+ftp_root
