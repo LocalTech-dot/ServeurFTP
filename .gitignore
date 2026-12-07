@@ -1,36 +1,39 @@
 # ===== Fichiers compilés =====
-.o
-.obj
-.a
-.so
-.out
-.exe
+*.o
+*.obj
+*.a
+*.so
+*.out
+*.exe
 
-# ===== Exécutables du projet (adapter aux noms de vos binaires) =====
-serverserver
-clientclient
-bin
-build
+# ===== Exécutables du projet et des tests =====
+/server/server
+/client/client
+tests/server_test
+tests/client_test
+bin/
+build/
 
 # ===== Débogage et analyse =====
 core
-core.
-vgcore.
-.dSYM
-.log
-callgrind.out.
+core.*
+vgcore.*
+*.dSYM/
+*.log
+callgrind.out.*
 
-# ===== Fichiers temporaires d'éditeurs =====
-~
-.swp
-.swo
-.vscode
-.idea
+# ===== Fichiers temporaires d'éditeurs et OS =====
+*~
+*.swp
+*.swo
+.vscode/
+.idea/
 .DS_Store
 Thumbs.db
+*:Zone.Identifier
 
 # ===== Fichiers de test (transferts FTP) =====
-# Dossiers où vous déposezrécupérez des fichiers pendant les tests
-teststmp
-testsdownloads
-ftp_root
+*.bin
+tests/tmp/
+tests/downloads/
+ftp_root/
