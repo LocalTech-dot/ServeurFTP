@@ -1,0 +1,37 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include "server_args.h"
+
+int main(int argc, char *argv[]) {
+
+    server_option_t opts;//on déclare notre structure
+    int status = 0;// on initialise un entier qui stockeras le résultat de fill_struct pour pouvoir tester les différents renvoie de cette fonction
+    status = fill_struct(argc, argv, &opts);
+
+    if (status == 1) {
+        return EXIT_SUCCESS;//fill_struc à déjà afficher l'aide avec print_help donc on peut quitter sans soucis
+    }
+
+    if (status != 0) {
+        return EXIT_FAILURE;//Si fill structure renvoie -1 (ou autre chose d'inconnue) on quitte avec erreur
+    }
+
+    printf("Port : %d\n", opts.port);// Pour vérifier que la fonction fill_struct à correctement rempli notre structure
+
+    if (opts.mdp == NULL) {
+        printf("Password : aucun\n");
+    } else {
+        printf("Password : %s\n", opts.mdp);
+    }
+
+    printf("Root Path : %s\n", opts.root_path);
+
+    if (opts.multi_client) {
+        printf("Multi : actif\n");
+    } else {
+        printf("Multi : inactif\n");
+    }
+    
+    return EXIT_SUCCESS;
+
+}

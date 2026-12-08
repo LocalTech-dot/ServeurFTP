@@ -13,6 +13,8 @@ tests/server_test
 tests/client_test
 bin/
 build/
+serveur
+client
 
 # ===== Débogage et analyse =====
 core
