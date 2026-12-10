@@ -2,10 +2,10 @@ CC = gcc
 CFLAGS = -Wall -Wextra -g -I.
 LDLIBS = -lncurses -lz
 
-NET_OBJS = network/exemple.o
-TRANSFER_OBJS = transfer/exemple.o
-SERVER_OBJS = server/exemple.o
-CLIENT_OBJS = client/exemple.o
+NET_OBJS = network/network.o
+TRANSFER_OBJS = 
+SERVER_OBJS = server/main.o server/server_args.o
+CLIENT_OBJS = client/main.o client/client_args.o
 
 all: server client
 
