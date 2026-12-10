@@ -5,7 +5,7 @@
 #include <errno.h>
 #include <getopt.h>
 
-void print_help(void) {
+void print_help(void) {// Affichage de la fonction d'aide
     printf("Aide concernant les options disponibles\n\n");
 
     printf("Utilisation des options :\n");
@@ -28,27 +28,28 @@ void print_help(void) {
 }
 
 int fill_struct(int argc, char *argv[], client_option_t *optc) {
+
     if (optc == NULL || argv == NULL) {
         return -1;
     }
 
     int opt = 0;
-    static char password_buf[1024];
+    static char password_buf[1024];//on déclare un tableau de taille static pour stocker le mot de passe saisie par l'utilisateur
 
-    optc->server = "127.0.0.1";
+    optc->server = "127.0.0.1";// On remplie les valeurs par défaut du client, ici l'adresse par défaut de la mahcine
     optc->port = 2121;
     optc->password = NULL;
     optc->source = NULL;
-    optc->client_action = no_action;
+    optc->client_action = no_action;// ^Pour pouvoir tester si l'utilisateur était déjà en mode interactif ou non
 
     struct option options_tab[] = {
-        {"upload", no_argument, NULL, 'u'},
+        {"upload", no_argument, NULL, 'u'},// on rempli notre tableau de type otpion, no_argument quand aucun argument n'est nécessaire à l'option
         {"compress", no_argument, NULL, 'z'},
         {"download", no_argument, NULL, 'd'},
         {"remove", no_argument, NULL, 'r'},
         {"interactive", no_argument, NULL, 'i'},
         {"help", no_argument, NULL, 'h'},
-        {"port", required_argument, NULL, 'P'},
+        {"port", required_argument, NULL, 'P'},//required_argument car par exemple l'option port nécessite de spécifier lequel sinon on reste sur le port par défault (2121)
         {"server", required_argument, NULL, 's'},
         {"password", required_argument, NULL, 'p'},
         {"source", required_argument, NULL, 'f'},
@@ -59,10 +60,10 @@ int fill_struct(int argc, char *argv[], client_option_t *optc) {
     errno = 0;
     long port_value = 0;
 
-    while ((opt = getopt_long(argc, argv, "uzdrihP:s:p:f:", options_tab, NULL)) != -1) {
-        switch (opt) {
+    while ((opt = getopt_long(argc, argv, "uzdrihP:s:p:f:", options_tab, NULL)) != -1) {// On boucle sur la fonction getopt_long
+        switch (opt) {// Le switch case permet d'effectuer les actions afférantes à chaque option saisie par l'utilisateur
             case 'u':
-                if (optc->client_action != no_action) {
+                if (optc->client_action != no_action) {// ce test qui sera répété dans chaque option d'action permet de n'effectuer qu'une action à la fois.
                     fprintf(stderr, "erreur,plusieurs options d'action ont ete specifiees\n");
                     return -1;
                 }
@@ -101,7 +102,7 @@ int fill_struct(int argc, char *argv[], client_option_t *optc) {
                 return 1;
             case 'P':
                 errno = 0;
-                port_value = strtol(optarg, &endptr, 10);
+                port_value = strtol(optarg, &endptr, 10);// Ici on convertie le port en Big endian
                 if (errno != 0 || endptr == optarg || *endptr != '\0' || port_value < 1 || port_value > 65535) {
                     fprintf(stderr, "erreur : le port '%s' est invalide.\n", optarg);
                     return -1;
@@ -125,21 +126,21 @@ int fill_struct(int argc, char *argv[], client_option_t *optc) {
         }
     }
 
-    if (optind < argc) {
+    if (optind < argc) {// On rejette tout argument libre (non précédé de - ou --)
         fprintf(stderr, "erreur : argument inattendu '%s'.\n", argv[optind]);
         return -1;
     }
 
-    if (optc->client_action == no_action) {
+    if (optc->client_action == no_action) {// on applique le mode interactif par défault
         optc->client_action = action_interactive;
     }
 
-    if (optc->client_action != action_interactive && optc->source == NULL) {
+    if (optc->client_action != action_interactive && optc->source == NULL) {// Exige l'option -f/--source pour toute action ciblée (hors mode interactif)
         fprintf(stderr, "erreur : l'option -f/--source est obligatoire pour cette action.\n");
         return -1;
     }
 
-    if (optc->password == NULL) {
+    if (optc->password == NULL) { //Demande le mot de passe au clavier s'il n'a pas ete fourni via -p/--password
         printf("Mot de passe : ");
         fflush(stdout);
         if (fgets(password_buf, sizeof(password_buf), stdin) == NULL) {
