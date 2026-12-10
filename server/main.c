@@ -16,14 +16,12 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;//Si fill structure renvoie -1 (ou autre chose d'inconnue) on quitte avec erreur
     }
 
-    printf("Port : %d\n", opts.port);// Pour vérifier que la fonction fill_struct à correctement rempli notre structure
-
-    if (opts.mdp == NULL) {
-        printf("Password : aucun\n");
-    } else {
-        printf("Password : %s\n", opts.mdp);
+    if (opts.mdp == NULL || opts.mdp[0] == '\0') {
+        fprintf(stderr, "Erreur : le mot de passe est obligatoire (-p).\n");
+        return EXIT_FAILURE;
     }
 
+    printf("Port : %d\n", opts.port);// Pour vérifier que la fonction fill_struct à correctement rempli notre structure
     printf("Root Path : %s\n", opts.root_path);
 
     if (opts.multi_client) {
