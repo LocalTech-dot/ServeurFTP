@@ -13,8 +13,9 @@ tests/server_test
 tests/client_test
 bin/
 build/
-serveur
-client
+/serveur
+/ftp_client
+/ftp_server
 
 # ===== Débogage et analyse =====
 core
