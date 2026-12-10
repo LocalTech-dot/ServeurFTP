@@ -22,8 +22,6 @@ int main(int argc, char *argv[]) {
     }
 
     printf("Port : %d\n", opts.port);// Pour vérifier que la fonction fill_struct à correctement rempli notre structure
-
-  
     printf("Root Path : %s\n", opts.root_path);
 
     if (opts.multi_client) {
