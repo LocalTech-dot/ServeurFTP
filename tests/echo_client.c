@@ -14,6 +14,8 @@
  */
  int main(void) {
 
+    int ret = 0;
+
     int descripteur_client = socket(AF_INET, SOCK_STREAM, 0);
     
     if (descripteur_client < 0) {
@@ -51,6 +53,7 @@
     while ((bytes_read = fread(buffer, 1, sizeof(buffer), f)) > 0) {
         if (send_all(descripteur_client, buffer, bytes_read) < 0) {
             fprintf(stderr, "Erreur lors de l'envoi\n");
+            ret = 1;
             break;
         }
     }
@@ -59,5 +62,5 @@
 
     close(descripteur_client);// On ferme la connexion
 
-    return 0;
+    return ret;
  }
