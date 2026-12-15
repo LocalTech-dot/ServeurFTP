@@ -1,5 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <unistd.h>
+#include "network/network.h"
 #include "client_args.h"
 
 int main(int argc, char *argv[]) {
@@ -18,7 +20,7 @@ int main(int argc, char *argv[]) {
 
     printf("Configuration serveur :\n");
 
-    printf("- Vous etes connecter à l'adresse %s sur le port %d\n", optc.server, optc.port);
+    printf("- Tentative de connexion à l'adresse %s sur le port %d\n", optc.server, optc.port);
     if (optc.source != NULL) {
         printf("- Vous êtes à l'emplacement %s\n", optc.source);
     } else {
@@ -51,5 +53,14 @@ int main(int argc, char *argv[]) {
         default:
             return EXIT_FAILURE;
     }
+
+    int descripteur = net_connect(optc.server, optc.port);
+
+    if (descripteur < 0) {
+        return EXIT_FAILURE;
+    }
+
+    printf("connexion au serveur réussi.\n");
+    close(descripteur);
     return EXIT_SUCCESS;
 }

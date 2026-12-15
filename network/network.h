@@ -36,4 +36,27 @@ ssize_t send_all(int fd, const void *buf, size_t len);
  */
 ssize_t recv_all(int fd, void *buf, size_t len);
 
+
+/**
+* @brief créer et ouvre la socket d'écoute du serveur
+* @param port Port TCP d'écoute imposé au serveur
+* @return Renvoie un entier : le descripteur de la socket d'écoute ou -1 en cas d'erreur
+*/
+int net_listen(int port);
+
+/**
+* @brief Accepter une connexion entrante à partir de la socket d'écoute du serveur
+* @param server_fd La socket d'écoute du serveur créer par net_listen
+* @return Renvoie un entier : le descripteur dédié au client connecté ou -1 en cas d'erreur
+*/
+int net_accept(int server_fd);
+
+/**
+* @brief Résoudre l'hôte et se connecter au serveur
+* @param host Une IP ou un nom DNS
+* @param port Port TCP du serveur cible
+* @return Renvoie un entier : le descripteur de la socket connecté ou -1 en cas d'erreur
+*/
+int net_connect(const char *host, int port);
+
 #endif
