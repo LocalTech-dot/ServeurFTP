@@ -156,7 +156,8 @@ Sauvegarde d'abord : `git add` + `git commit` sur la branche actuelle, puis chan
 
 
 
-ligne de commande pour synthétiser uniquement le code pour une review par IA : find . -maxdepth 2 \\( -name "\*.c" -o -name "\*.h" -o -name "Makefile" \\) -exec head -n 1000 {} + > projet.txt
+ligne de commande pour synthétiser uniquement le code pour une review par IA : find . -maxdepth 2 \( -name "*.c" -o -name "*.h" -o -name "Makefile" -o -name "protocole.md" \) -exec head -n 1000 {} + > projet.txt
+
 
 ## Ce qu'il ne faut JAMAIS faire
 
