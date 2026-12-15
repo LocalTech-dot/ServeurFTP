@@ -1,5 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <unistd.h>
+#include "network/network.h"
 #include "server_args.h"
 
 int main(int argc, char *argv[]) {
@@ -29,6 +31,21 @@ int main(int argc, char *argv[]) {
     } else {
         printf("Multi : inactif\n");
     }
+
+    int descripteur = net_listen(opts.port);
+    if (descripteur < 0) {
+        return EXIT_FAILURE;
+    }
+
+    int descripteur_client = net_accept(descripteur);
+    if (descripteur_client < 0) {
+        close(descripteur);
+        return EXIT_FAILURE;
+    }
+
+    printf("Un client s'est connecté au serveur.\n");
+    close(descripteur);
+    close(descripteur_client);
     
     return EXIT_SUCCESS;
 
