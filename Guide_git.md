@@ -55,7 +55,7 @@ git pull origin feature/12-recv-line     # récupérer d'éventuels changements
 ```bash
 git status                               # voir ce qui a changé
 git add fichier.c fichier.h              # choisir les fichiers à sauvegarder
-git commit -m "Ajoute recv\_line (lecture jusqu'à \\r\\n)"   # sauvegarder avec un message
+git commit -m "Ajoute recv\\\_line (lecture jusqu'à \\\\r\\\\n)"   # sauvegarder avec un message
 git push                                 # envoyer sur GitHub
 ```
 
@@ -104,7 +104,7 @@ Cela évite d'avoir de gros conflits à la fin.
 
 ```bash
 git status        # branche actuelle + fichiers modifiés
-git branch        # liste des branches (\* = celle où je suis)
+git branch        # liste des branches (\\\* = celle où je suis)
 git log --oneline # derniers commits
 ```
 
@@ -156,13 +156,20 @@ Sauvegarde d'abord : `git add` + `git commit` sur la branche actuelle, puis chan
 
 
 
-ligne de commande pour synthétiser uniquement le code pour une review par IA : find . -maxdepth 2 \( -name "*.c" -o -name "*.h" -o -name "Makefile" -o -name "protocole.md" \) -exec head -n 1000 {} + > projet.txt
+ligne de commande pour synthétiser uniquement le code pour une review par IA : 
+
+```bash
+
+find . -maxdepth 2 \\( -name "\*.c" -o -name "\*.h" -o -name "Makefile" -o -name "protocole.md" \\) -exec head -n 1000 {} + > projet.txt
+
+```
+
 
 
 ## Ce qu'il ne faut JAMAIS faire
 
 * `git push --force` (c'est de toute façon bloqué sur `main` et `dev`)
-* Commiter des fichiers compilés (`\*.o`, exécutables). Le `.gitignore` est là pour ça.
+* Commiter des fichiers compilés (`\\\*.o`, exécutables). Le `.gitignore` est là pour ça.
 * Coller le code de l'autre dans un message plutôt que de passer par Git.
 * Travailler plusieurs jours sans commit ni push.
 
