@@ -174,6 +174,8 @@ Prévoir de la marge : vacances de Noël, charge réduite autour du 24-31 décem
 
 ## 10. Point d'avancement
 _À mettre à jour à la main au fil du projet (ce qui marche, ce qui est en cours, ce qui bloque)._
-- Fait : dépôt GitHub, branches `main`/`dev`, ruleset, labels, `.gitignore`, consigne intégrée dans ce fichier, compression par bibliothèque autorisée, rendu début janvier.
-- En cours : apprentissage des sockets (echo client/serveur).
+- Fait : dépôt GitHub, branches `main`/`dev`, ruleset, labels, `.gitignore`, consigne intégrée dans ce fichier, compression par bibliothèque autorisée, rendu début janvier ; parsing CLI (`getopt_long`), wrappers de transfert partiel (`send_all` / `recv_all`), helpers de connexion TCP (`net_listen`, `net_accept`, `net_connect`), cadrage binaire préfixé par longueur (`send_message` / `recv_message`), README complet et documentation rangée dans `docs/`.
+
+- En cours : authentification, transfert de fichiers par blocs et intégration de l'interface ncurses.
+
 - À faire : voir issues et milestones sur GitHub.
