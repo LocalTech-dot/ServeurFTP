@@ -14,7 +14,7 @@
 
 ssize_t send_all(int fd, const void *buf, size_t len) {
     size_t total_sent = 0;// on déclare une taille correspondant à la taille du message de type size_t pour correpondre au type de len
-    const char *ptr = buf;//ici on convertit l'adresse de notre message en tableau de char pour pouvoir ajouter total_sent
+    const char *ptr = buf;//ici on converti l'adresse de notre message en tableau de char pour pouvoir ajouter total_sent
 
     if (buf == NULL && len > 0) {// vérification de pointeur Null
         fprintf(stderr, "send_all: tampon invalide (NULL)\n");
@@ -184,4 +184,95 @@ int net_connect(const char *host, int port) {
     }
 
     return sd;
+}
+
+int send_message(int fd, uint8_t type, const void *buf, uint32_t len) {
+
+    if (fd < 0) {
+        errno = EINVAL; // On renvoie que le type d'argument passé à la fonction est invalide
+        return -1;
+    }
+
+    if (buf == NULL && len > 0) {// Un message vide (len == 0) à le droit d'avoir un buf NULL
+        errno = EINVAL; // On renvoie que le type d'argument passé à la fonction est invalide
+        return -1;
+    }
+
+    if (len > TAILLE_MAX) {
+        errno = EMSGSIZE; //EMSGSIZE est le code d'erreur pour spécifier un message trop long
+        return -1;
+    }
+
+    uint8_t header[TAILLE_ENTETE]; // On utilise un tableau de 5 octet pour éviter le padding
+    uint32_t net_len = htonl(len); // On déclare une entier de 32 bits qui stocke la longueur de notre message directement converti en format réseau
+
+    header[0] = type; // On stocke le type dans le premier octet de notre étiquette comme décrit dans PROTOCOLE.md
+    memcpy(&header[1], &net_len, sizeof(net_len)); //On stocke donc la lopngueur de notre message
+    if (send_all(fd, header, TAILLE_ENTETE) < 0) {
+        return -1;
+    }
+
+    if (len > 0) {
+        if (send_all(fd, buf, len) < 0) {
+            return -1;
+        }
+    }
+
+    return 0;
+
+}
+
+ssize_t recv_message(int fd, uint8_t *type, void *buf, uint32_t max_len) {
+
+    if (fd < 0 || type == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+
+    if (buf == NULL && max_len > 0) {
+        errno = EINVAL;
+        return -1;
+    }
+
+    uint8_t header[TAILLE_ENTETE]; // On utilise un tableau de 5 octet pour éviter le padding
+
+    ssize_t code_retour = recv_all(fd, header, TAILLE_ENTETE); //recv_all renvoie un entier que l'on peut tester pour vérifier que le message a été correctement reçu, ssize_t pour un entier signé
+
+    if (code_retour == 0) {
+        return NET_EOF;
+    } else if (code_retour < 0) {
+        fprintf(stderr, "erreur de recv_all\n");
+        return -1;
+    }
+
+    *type = header[0]; // On copie le type stocké dans l'étiquette dans notre pointeur dédié
+
+    uint32_t net_len; // Déclaration de l'entier stockant la longueur du message
+    memcpy(&net_len, &header[1], sizeof(net_len)); // On copie cette information dans net_len
+    uint32_t len = ntohl(net_len); //Ici on re converti de l'ordre réseau vers l'ordre hote de la machine
+
+    if (len > TAILLE_MAX || len > max_len) {// On refuse de lire le corp pour éviter tout buffer overflow
+        fprintf(stderr, "oversizing\n");
+        errno = EMSGSIZE;
+        return -1;
+    }
+
+    if (len == 0) {
+        return 0;
+    }
+
+    ssize_t message = recv_all(fd, buf, len); // Pareil que send_all, recv_all renvoie un entier de test
+
+    if (message == 0) {
+        fprintf(stderr, "connexion coupée avant réception du corps\n");
+        errno = ECONNRESET;
+        return -1;
+    }
+
+    if (message < 0) {
+        fprintf(stderr, "erreur lors de la réception du corps du message\n");
+        return -1;
+    }
+
+    return (ssize_t)len;
 }
