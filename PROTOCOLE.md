@@ -186,3 +186,12 @@ Tout transfert de fichier respecte la procédure suivante :
 
 \- \*\*Suppression :\*\* `MSG\_SUPPR\_REQ` → `MSG\_OK` (ou `MSG\_ERREUR`).
 
+## 5. Syntaxe CLI pour `-d` et `-r` (issue #26)
+
+Les éléments distants à télécharger (`-d`) ou supprimer (`-r`) sont fournis en **arguments positionnels** (sans option) :
+
+- **Téléchargement (`-d`) :** `ftp_client -d -f <destination_locale> <element_distant_1> [element_distant_2 ...]`
+  - Le client envoie une requête `MSG_TELECH_REQ` (`0x31`) par argument positionnel.
+- **Suppression (`-r`) :** `ftp_client -r <element_distant_1> [element_distant_2 ...]`
+  - Le client envoie une requête `MSG_SUPPR_REQ` (`0x40`) par argument positionnel.
+

@@ -143,6 +143,9 @@ Le but n'est pas seulement de rendre un projet qui marche, mais de **comprendre*
 - **Mot de passe** : stockage et échange (en clair vs haché), mot de passe unique au démarrage du serveur.
 - **Mode multi** : `fork()` ou threads ?
 - **Date de rendu** : première semaine de janvier 2027 (tranché ; jour exact à confirmer).
+- **Syntaxe CLI de `-d` / `-r` (issue #26 — tranché)** : les noms distants ciblés par `-d` (téléchargement) et `-r` (suppression) sont passés en **arguments positionnels** (sans option) après les options `getopt_long`.
+  - Téléchargement : `./ftp_client -d -f ./dest fichier1 dossier2` (`-f` désigne le répertoire local de destination).
+  - Suppression : `./ftp_client -r fichier1 dossier2` (pas besoin de `-f`).
 
 ## 7. Architecture du dépôt
 ```
