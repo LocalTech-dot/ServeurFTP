@@ -1,6 +1,12 @@
 #ifndef NETWORK_H
 #define NETWORK_H
 
+#define TAILLE_ENTETE 5
+#define TAILLE_MAX 65536
+#define NET_EOF -2
+
+
+#include <stdint.h>
 #include <stddef.h>
 #include <sys/types.h>
 
@@ -58,5 +64,27 @@ int net_accept(int server_fd);
 * @return Renvoie un entier : le descripteur de la socket connecté ou -1 en cas d'erreur
 */
 int net_connect(const char *host, int port);
+
+
+/**
+* @brief Envoie l'étiquette définie dans PROTOCOLE.md sur chaque message
+* @param fd La socket sur laquelle on est connecté pour envoyé le message
+* @param type Le code du message, définie dans PROTOCOLE.md pour la syntaxe
+* @param buf Le pointeur vers les données à envoyer, il peut être NULL si on envoie une simple instruction
+* @param len Le nombre d'octet à envoyer dans buf (doit être <= TAILLE_MAX)
+* @return Renvoie un entier : 0 si le message est bien partie avec l'étiquette ou -1 en cas d'erreur
+*/
+int send_message(int fd, uint8_t type, const void *buf, uint32_t len);
+
+/**
+* @brief Reçois un message complet en lisant en priorité l'étiquette et en stockant dans le tampon la charge utile 
+* @param fd La socket sur laquelle on est connecté pour recevoir le message
+* @param type Adresse d'une variable uint8_t que la fonction va remplir avec le type reçu
+* @param buf Tampon de destination pour stocker temporairement les données reçu
+* @param max_len La taille maximal que buf peut accueillir
+* @return Renvoie un entier : 0 si le message est bien partie avec l'étiquette ou -1 en cas d'erreur
+*/
+ssize_t recv_message(int fd, uint8_t *type, void *buf, uint32_t max_len);
+
 
 #endif
