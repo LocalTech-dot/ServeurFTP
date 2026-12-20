@@ -1,10 +1,27 @@
+#define _POSIX_C_SOURCE 200809L
+
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <signal.h>
+#include <sys/stat.h>
 #include <unistd.h>
+#include <errno.h>
+
 #include "network/network.h"
+
 #include "server_args.h"
 
+static volatile sig_atomic_t stop_server = 0;//Stop server pour gérer un éventuel ctrl+c
+
+void handle_sigint(int sig) {
+    (void)sig;
+    stop_server = 1;
+}
+
 int main(int argc, char *argv[]) {
+
+    int ret = EXIT_SUCCESS;
 
     server_option_t opts;//on déclare notre structure
     int status = 0;// on initialise un entier qui stockeras le résultat de fill_struct pour pouvoir tester les différents renvoie de cette fonction
@@ -23,6 +40,26 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
+    struct stat st;
+    if ((stat(opts.root_path, &st)) !=0 ) {//la fonction stat rempli le chemin dans la structure st et va chercher les vrais information même dans le cas d'un lien symbolique
+        perror("stat");
+        return EXIT_FAILURE;
+    }
+    if (S_ISDIR(st.st_mode) == 0) {// On test si notre structure contient bien un dossier et pas un fichier
+        fprintf(stderr, "Not a directory\n");
+        return EXIT_FAILURE;
+    }
+
+    struct sigaction sa;
+    memset(&sa, 0, sizeof(sa));// On initialise notre structure à 0.
+    sa.sa_handler = handle_sigint;
+    sigemptyset(&sa.sa_mask);
+
+    if (sigaction(SIGINT, &sa, NULL) == -1) {
+        perror("sigaction");
+        return EXIT_FAILURE;
+    }
+
     printf("Port : %d\n", opts.port);// Pour vérifier que la fonction fill_struct à correctement rempli notre structure
     printf("Root Path : %s\n", opts.root_path);
 
@@ -37,16 +74,23 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
-    int descripteur_client = net_accept(descripteur);
-    if (descripteur_client < 0) {
-        close(descripteur);
-        return EXIT_FAILURE;
+
+    while (!stop_server) {
+        int descripteur_client = net_accept(descripteur);
+        if (descripteur_client < 0) {
+            if (errno == EINTR) {
+                continue;
+            }
+            ret = EXIT_FAILURE;
+            break;
+        }
+        printf("Un client s'est connecté au serveur.\n");
+        close(descripteur_client);
     }
 
-    printf("Un client s'est connecté au serveur.\n");
     close(descripteur);
-    close(descripteur_client);
     
-    return EXIT_SUCCESS;
+    return ret;
 
 }
+
