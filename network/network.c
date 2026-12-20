@@ -129,7 +129,9 @@ int net_accept(int server_fd) {
     int client_fd = accept(server_fd, NULL, NULL);//On ne stock pas l'adresse ip et le port du client
 
     if (client_fd < 0) {
-        perror("accept");
+        if (errno != EINTR) {
+            perror("accept");
+        }
         return -1;
     }
 
