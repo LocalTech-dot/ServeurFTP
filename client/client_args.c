@@ -4,6 +4,8 @@
 #include <string.h>
 #include <errno.h>
 #include <getopt.h>
+#include <termios.h>
+#include <unistd.h>
 
 void print_help(void) {// Affichage de la fonction d'aide
     printf("Aide concernant les options disponibles\n\n");
@@ -141,12 +143,29 @@ int fill_struct(int argc, char *argv[], client_option_t *optc) {
     }
 
     if (optc->password == NULL) { //Demande le mot de passe au clavier s'il n'a pas ete fourni via -p/--password
+        struct termios old_tio;
+        int has_termios = 0;
+        if (tcgetattr(STDIN_FILENO, &old_tio) == 0) {
+            struct termios new_tio = old_tio;
+            new_tio.c_lflag &= ~ECHO;
+            if (tcsetattr(STDIN_FILENO, TCSAFLUSH, &new_tio) == 0) {
+                has_termios = 1;
+            }
+        }
         printf("Mot de passe : ");
         fflush(stdout);
-        if (fgets(password_buf, sizeof(password_buf), stdin) == NULL) {
+        char *res = fgets(password_buf, sizeof(password_buf), stdin);
+
+        if (has_termios) {
+            tcsetattr(STDIN_FILENO, TCSANOW, &old_tio);
+        }
+        printf("\n");
+
+        if (res == NULL) {
             fprintf(stderr, "erreur : lecture du mot de passe impossible.\n");
             return -1;
         }
+        
         password_buf[strcspn(password_buf, "\n")] = '\0';
         if (password_buf[0] == '\0') {
             fprintf(stderr, "erreur : le mot de passe ne peut pas etre vide.\n");
