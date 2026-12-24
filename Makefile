@@ -5,7 +5,7 @@ LDLIBS = -lncurses -lz
 NET_OBJS = network/network.o
 TRANSFER_OBJS = 
 SERVER_OBJS = server/main.o server/server_args.o server/safe_path.o server/cmd_list.o
-CLIENT_OBJS = client/main.o client/client_args.o
+CLIENT_OBJS = client/main.o client/client_args.o client/client_list.o
 
 all: server client
 
