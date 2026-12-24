@@ -7,10 +7,14 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <errno.h>
+#include <stdint.h>
+#include <arpa/inet.h>
 
 #include "network/network.h"
 
 #include "server_args.h"
+
+#include "cmd_list.h"
 
 static volatile sig_atomic_t stop_server = 0;//Stop server pour gérer un éventuel ctrl+c
 
@@ -85,6 +89,15 @@ int main(int argc, char *argv[]) {
             break;
         }
         printf("Un client s'est connecté au serveur.\n");
+
+        uint8_t msg_type = 0;
+        char payload[TAILLE_MAX] = {0};
+        ssize_t n = recv_message(descripteur_client, &msg_type, payload, sizeof(payload));
+
+        if (n >= 0 && msg_type == 0x20) {
+            handle_cmd_list(descripteur_client, 0, opts.root_path, payload, (size_t)n);
+        }
+
         close(descripteur_client);
     }
 
