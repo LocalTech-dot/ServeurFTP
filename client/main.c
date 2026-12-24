@@ -1,8 +1,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <string.h>
+
 #include "network/network.h"
 #include "client_args.h"
+
+#define MSG_OK 0x01
+#define MSG_ERREUR 0x02
+#define MSG_AUTH 0x10
+#define ERR_AUTH 0x51
 
 int main(int argc, char *argv[]) {
 
@@ -60,7 +67,45 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
-    printf("connexion au serveur réussi.\n");
-    close(descripteur);
-    return EXIT_SUCCESS;
+    size_t pswd_len = strlen(optc.password);
+    if (send_message(descripteur, MSG_AUTH, optc.password, (uint32_t)(pswd_len)) < 0) {
+        fprintf(stderr, "erreur d'envoie\n");
+        close(descripteur);
+        return EXIT_FAILURE;
+    }
+
+    uint8_t type_resp;
+    char buf[TAILLE_MAX + 1];
+    ssize_t n = recv_message(descripteur, &type_resp, buf, TAILLE_MAX);
+    if (n == NET_EOF) {
+        fprintf(stderr, "le serveur à fermé la connexion avant de répondre\n");
+        close(descripteur);
+        return EXIT_FAILURE;
+    }
+        
+    if (n < 0) {
+        fprintf(stderr, "Erreur lors de la réception de la réponse du serveur\n");
+        close(descripteur);
+        return EXIT_FAILURE;
+    }
+    
+    if (type_resp == MSG_ERREUR) {
+        buf[n] = '\0';
+        if (n > 1) {
+            fprintf(stderr, "%s\n", buf + 1);
+        } else {
+            fprintf(stderr, "Authentification refusé\n");
+        }
+        close(descripteur);
+        return EXIT_FAILURE;
+    }
+    if (type_resp == MSG_OK) {
+        printf("Connexion et authentification réussi\n");
+        close(descripteur);
+        return EXIT_SUCCESS;
+    } else {
+        fprintf(stderr, "Réponse inatendu du serveur\n");
+        close(descripteur);
+        return EXIT_FAILURE;
+    }
 }
