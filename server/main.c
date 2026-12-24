@@ -11,10 +11,9 @@
 #include <arpa/inet.h>
 
 #include "network/network.h"
-
 #include "server_args.h"
-
 #include "cmd_list.h"
+#include "auth.h"
 
 static volatile sig_atomic_t stop_server = 0;//Stop server pour gérer un éventuel ctrl+c
 
@@ -89,15 +88,33 @@ int main(int argc, char *argv[]) {
             break;
         }
         printf("Un client s'est connecté au serveur.\n");
-
-        uint8_t msg_type = 0;
-        char payload[TAILLE_MAX] = {0};
-        ssize_t n = recv_message(descripteur_client, &msg_type, payload, sizeof(payload));
-
-        if (n >= 0 && msg_type == 0x20) {
-            handle_cmd_list(descripteur_client, 0, opts.root_path, payload, (size_t)n);
+        if (handle_auth(descripteur_client, opts.mdp) != 1) {
+            close(descripteur_client);
+            continue;
         }
 
+        while (!stop_server) {
+            uint8_t msg_type = 0;
+            char payload[TAILLE_MAX] = {0};
+            ssize_t n = recv_message(descripteur_client, &msg_type, payload, sizeof(payload));
+            if ((n == NET_EOF) || (n < 0)) {
+                break;
+            }
+
+            if (msg_type == 0x20) {
+                handle_cmd_list(descripteur_client, 1, opts.root_path, payload, (size_t)n);
+            } else {
+                fprintf(stderr, "Commande non prise en charge\n");
+                uint8_t buf_error[256];
+                buf_error[0] = 0x55;
+                const char *err_msg = "Commande non prise en charge";
+                size_t err_len = strlen(err_msg);
+                memcpy(&buf_error[1], err_msg, err_len);
+                if (send_message(descripteur_client, 0x02, buf_error, (uint32_t)(err_len + 1)) < 0) {
+                    break;
+                }
+            }
+        }
         close(descripteur_client);
     }
 
